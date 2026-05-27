@@ -1,0 +1,892 @@
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estudio de Tiempos por Referencia con Repositorio MTM</title>
+    <!-- Tailwind CSS para una interfaz moderna y fluida -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-blue-500/30 selection:text-blue-200">
+
+    <!-- HEADER -->
+    <header class="border-b border-slate-800 bg-slate-900/40 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-500/15 p-2 rounded-xl border border-blue-500/30">
+                    <i class="fa-solid fa-cubes text-blue-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        CronosRef <span class="text-xs bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full border border-blue-500/20">Constructor MTM</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">Estudio de Tiempos Dinámico por Carga de Actividades</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400">Plantillas rápidas de carga:</span>
+                <select id="plantillaSelector" onchange="cargarPlantillaPredefinida()" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg py-1.5 px-3 focus:outline-none focus:border-blue-500 transition-all">
+                    <option value="" disabled selected>-- Seleccionar Plantilla --</option>
+                    <option value="metalm">⚙️ Metalmecánica / Mecanizado</option>
+                    <option value="plastico">⚗️ Inyección de Plásticos</option>
+                    <option value="ensamble">🧩 Ensamblaje Manual</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- COLUMNA IZQUIERDA: CONFIGURACIÓN DE REFERENCIA Y TOLERANCIAS (4 Columnas) -->
+        <div class="lg:col-span-4 space-y-6">
+            
+            <!-- TARJETA 1: DATOS DE REFERENCIA -->
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <div class="flex items-center space-x-2.5 mb-4">
+                    <i class="fa-solid fa-id-card text-blue-400 text-lg"></i>
+                    <h2 class="text-base font-semibold text-white">Ficha de Referencia</h2>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">CÓDIGO DE PIEZA</label>
+                        <input type="text" id="refId" value="REF-905-STEEL" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">DESCRIPCIÓN DE LA PIEZA</label>
+                        <input type="text" id="refDesc" value="Perno de Ajuste de Turbina Mecanizado" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">CENTRO DE TRABAJO</label>
+                            <input type="text" id="workCenter" value="TORNO-04" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">RESPONSABLE</label>
+                            <input type="text" id="analyst" value="Ing. R. Silva" class="w-full bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-white text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETA 2: SUPLEMENTOS DE JORNADA -->
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2.5">
+                        <i class="fa-solid fa-person-digging text-blue-400 text-lg"></i>
+                        <h2 class="text-base font-semibold text-white">Suplementos / Tolerancias</h2>
+                    </div>
+                    <span id="totalSuplementoBadge" class="text-xs font-bold text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-lg border border-blue-500/20">14% Total</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mb-4 leading-relaxed">Coeficientes de retraso reglamentarios aplicados automáticamente al calcular el tiempo estándar de operario.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                            <span>NECESIDADES PERSONALES</span>
+                            <span id="valPers" class="text-blue-400">5%</span>
+                        </div>
+                        <input type="range" id="supPersonal" min="2" max="10" value="5" oninput="calcularTodo()" class="w-full accent-blue-500 h-1 bg-slate-950 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                            <span>FATIGA BÁSICA DE JORNADA</span>
+                            <span id="valFatiga" class="text-blue-400">4%</span>
+                        </div>
+                        <input type="range" id="supFatigue" min="2" max="15" value="4" oninput="calcularTodo()" class="w-full accent-blue-500 h-1 bg-slate-950 rounded-lg cursor-pointer">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                            <span>DEMORAS MENORES E INEVITABLES</span>
+                            <span id="valDemoras" class="text-blue-400">5%</span>
+                        </div>
+                        <input type="range" id="supDelays" min="0" max="12" value="5" oninput="calcularTodo()" class="w-full accent-blue-500 h-1 bg-slate-950 rounded-lg cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- COLUMNA DERECHA: CONSTRUCTOR DE RUTAS Y RESULTADOS (8 Columnas) -->
+        <div class="lg:col-span-8 space-y-6">
+            
+            <!-- TARJETA PRINCIPAL: CARGADOR DE ACCIONES / CONSTRUCTOR -->
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 border-b border-slate-800/80 pb-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-folder-plus text-blue-400"></i> Cargador de Acciones y Actividades
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Elige cómo deseas cargar la siguiente actividad a la secuencia de tu pieza.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Opción A: Cargar desde Base de Datos MTM -->
+                    <button onclick="abrirMtmModal(null)" class="flex items-center space-x-4 p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-blue-500/50 hover:bg-slate-900/40 text-left transition-all group">
+                        <div class="bg-blue-500/10 p-3 rounded-lg text-blue-400 group-hover:bg-blue-500 group-hover:text-slate-950 transition-all">
+                            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-slate-200">Cargar desde Catálogo MTM</span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5">Asigna movimientos de operario estandarizados (TMU).</span>
+                        </div>
+                    </button>
+
+                    <!-- Opción B: Crear Actividad Manual (Ej. Máquina, Proceso Libre) -->
+                    <button onclick="abrirCreadorManual()" class="flex items-center space-x-4 p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 hover:bg-slate-900/40 text-left transition-all group">
+                        <div class="bg-emerald-500/10 p-3 rounded-lg text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-950 transition-all">
+                            <i class="fa-solid fa-keyboard text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-slate-200">Cargar Actividad Manual o Máquina</span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5">Define si es trabajo manual u operación de máquina CNC con operarios.</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Formulario de creación manual oculto/desplegable -->
+                <div id="cargadorManualPanel" class="hidden mt-4 p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-3 transition-all">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                            <i class="fa-solid fa-plus-circle"></i> Nueva Actividad Manual
+                        </span>
+                        <button onclick="cerrarCreadorManual()" class="text-slate-500 hover:text-slate-300 text-xs">Cancelar</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                        <div class="md:col-span-4">
+                            <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Nombre de la Actividad</label>
+                            <input type="text" id="manNombre" placeholder="Ej. Ciclo Automático de CNC / Pulido manual" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Tipo de Actividad</label>
+                            <select id="manTipo" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <option value="operario">👤 Operario</option>
+                                <option value="maquina">⚙️ Máquina</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Nº Operarios</label>
+                            <input type="number" id="manOperarios" min="1" max="10" value="1" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 text-center font-bold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] text-slate-500 font-bold uppercase mb-1">Tiempo (seg)</label>
+                            <input type="number" id="manTiempo" min="0.1" step="0.1" value="10" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 text-right">
+                        </div>
+                        <div class="md:col-span-2">
+                            <button onclick="inyectarActividadManual()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold py-2 rounded text-xs transition-all">
+                                Cargar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETA: TABLA DEL ESTUDIO ACTUAL -->
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <div class="flex justify-between items-center mb-4 border-b border-slate-800/80 pb-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol text-blue-400"></i> Secuencia del Proceso Actual
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Orden secuencial de las actividades cargadas.</p>
+                    </div>
+                    <button onclick="vaciarRuta()" class="text-xs text-rose-400 hover:text-rose-300 transition-all flex items-center gap-1 font-semibold">
+                        <i class="fa-solid fa-trash-arrow-up"></i> Vaciar Secuencia
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="text-slate-400 border-b border-slate-800/50 uppercase tracking-wider text-[10px]">
+                                <th class="pb-3 pl-2 w-10 text-center">Orden</th>
+                                <th class="pb-3 px-4">Actividad / Operación</th>
+                                <th class="pb-3 px-2 w-44 text-center">Clasificación / Recursos</th>
+                                <th class="pb-3 px-2 w-28 text-right">Tiempo Obs.</th>
+                                <th class="pb-3 px-2 w-20 text-right">Ritmo (%)</th>
+                                <th class="pb-3 px-2 w-24 text-right">T. Normal</th>
+                                <th class="pb-3 px-2 w-10 text-center">Eliminar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaCuerpo" class="divide-y divide-slate-800/40">
+                            <!-- Inyectado dinámicamente -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Estado vacío amigable -->
+                    <div id="estadoVacio" class="hidden py-12 text-center">
+                        <div class="text-slate-600 text-4xl mb-3">
+                            <i class="fa-solid fa-hourglass-empty"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-400">No hay actividades cargadas</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Comienza cargando movimientos del catálogo MTM o actividades manuales para calcular el tiempo estándar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETA 4: RESULTADO DE LA PIEZA (FICHA TÉCNICA) -->
+            <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-48 h-48 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="flex justify-between items-center mb-5">
+                    <div class="flex items-center space-x-2.5">
+                        <i class="fa-solid fa-file-shield text-emerald-400 text-lg"></i>
+                        <h2 class="text-base font-semibold text-white">Resultados de Estándar por Pieza</h2>
+                    </div>
+                    <span class="text-[10px] font-bold text-slate-400 tracking-wider uppercase bg-slate-950 px-3 py-1 rounded border border-slate-800">
+                        Cálculo Automático Hombre-Máquina
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <!-- KPI 1 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tiempo Normal Unitario</p>
+                        <p class="text-2xl font-bold text-white mt-1.5 flex items-baseline gap-1">
+                            <span id="lblNormalTotal">0.00</span> 
+                            <span class="text-xs font-normal text-slate-500">seg</span>
+                        </p>
+                        <p class="text-[9px] text-slate-500 mt-1">Suma del tiempo neto valorado</p>
+                    </div>
+
+                    <!-- KPI 2 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Factor Suplemento (Operario)</p>
+                        <p class="text-2xl font-bold text-blue-400 mt-1.5">
+                            <span id="lblFactorText">1.14</span>x
+                        </p>
+                        <p class="text-[9px] text-slate-500 mt-1">Solo aplicado a tiempos humanos</p>
+                    </div>
+
+                    <!-- KPI 3 -->
+                    <div class="bg-emerald-500/10 p-4 rounded-xl border border-emerald-500/20">
+                        <p class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">TIEMPO ESTÁNDAR (T.E.)</p>
+                        <p class="text-2xl font-black text-white mt-1.5 flex items-baseline gap-1">
+                            <span id="lblEstandarTotal">0.00</span> 
+                            <span class="text-xs font-normal text-slate-400">seg / pieza</span>
+                        </p>
+                        <p id="lblEstandarMinutos" class="text-[9px] text-slate-400 mt-1">Equivalente a: 0.00 min</p>
+                    </div>
+                </div>
+
+                <!-- NUEVA TARJETA: ANALÍTICA INTERNA DE CARGA DE TRABAJO -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800/60 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-semibold block">TOTAL TIEMPO OPERARIO</span>
+                            <span id="lblTotalOperario" class="text-sm font-bold text-white">0.00 seg</span>
+                        </div>
+                        <div class="bg-blue-500/10 text-blue-400 px-2 py-1 rounded text-xs font-bold">
+                            👤 Humano
+                        </div>
+                    </div>
+                    <div class="bg-slate-950/40 p-3 rounded-xl border border-slate-800/60 flex justify-between items-center">
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-semibold block">TOTAL TIEMPO MÁQUINA</span>
+                            <span id="lblTotalMaquina" class="text-sm font-bold text-white">0.00 seg</span>
+                        </div>
+                        <div class="bg-amber-500/10 text-amber-400 px-2 py-1 rounded text-xs font-bold">
+                            ⚙️ Proceso Automático
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico de distribución de tiempos -->
+                <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 mb-6">
+                    <h3 class="text-xs font-semibold text-slate-300 mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-bar text-blue-400"></i> Distribución de Tiempo por Etapa
+                    </h3>
+                    <div id="barraDistribucion" class="w-full h-4 bg-slate-900 rounded-full overflow-hidden flex">
+                        <!-- Rellenado dinámicamente -->
+                    </div>
+                    <div id="leyendaDistribucion" class="flex flex-wrap gap-4 mt-3 text-[10px] text-slate-400">
+                        <!-- Leyenda generada automáticamente -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-4 border-t border-slate-800">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-200">Capacidad Teórica Estimada</h4>
+                        <p id="lblUnidadesHora" class="text-[11px] text-slate-400 mt-0.5">La línea de producción debería rendir un promedio de: <strong>0.0 piezas/hora</strong>.</p>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="copiarResultados()" class="flex-1 sm:flex-initial bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2.5 px-4 rounded-xl border border-slate-700 hover:border-slate-600 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-copy"></i> Copiar Reporte
+                        </button>
+                        <button onclick="guardarFichaEstudio()" class="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2.5 px-4 rounded-xl hover:shadow-lg hover:shadow-blue-500/10 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-file-arrow-down"></i> Registrar Ficha
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- MODAL REPOSITORIO MTM -->
+    <div id="mtmModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-3xl rounded-2xl shadow-2xl overflow-hidden transform scale-95 transition-all duration-300 flex flex-col max-h-[85vh]">
+            
+            <!-- Encabezado del Modal -->
+            <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-blue-500/10 p-2 rounded-lg text-blue-400 border border-blue-500/20">
+                        <i class="fa-solid fa-table-list text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            Base de Movimientos Estándar MTM-UAS
+                        </h3>
+                        <p id="mtmModalSub" class="text-xs text-slate-400">Selecciona una acción patrón para inyectar en tu proceso</p>
+                    </div>
+                </div>
+                <button onclick="cerrarMtmModal()" class="text-slate-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Filtros de Categoría de MTM -->
+            <div class="px-6 py-3 bg-slate-950 border-b border-slate-800 flex gap-2 overflow-x-auto scrollbar-none">
+                <button onclick="filtrarMtm('todos')" id="btnMtm_todos" class="mtm-filter-btn bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all">Todos</button>
+                <button onclick="filtrarMtm('manip')" id="btnMtm_manip" class="mtm-filter-btn bg-slate-900 text-slate-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all border border-slate-800">Manipulación (Tomar/Colocar)</button>
+                <button onclick="filtrarMtm('tool')" id="btnMtm_tool" class="mtm-filter-btn bg-slate-900 text-slate-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all border border-slate-800">Herramientas</button>
+                <button onclick="filtrarMtm('machine')" id="btnMtm_machine" class="mtm-filter-btn bg-slate-900 text-slate-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all border border-slate-800">Uso de Máquina</button>
+                <button onclick="filtrarMtm('quality')" id="btnMtm_quality" class="mtm-filter-btn bg-slate-900 text-slate-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all border border-slate-800">Inspección / Calidad</button>
+            </div>
+
+            <!-- Tabla de Datos MTM -->
+            <div class="p-6 overflow-y-auto flex-grow bg-slate-950/20">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-slate-400 border-b border-slate-800/80 uppercase text-[10px] tracking-wider">
+                            <th class="pb-2 w-24">Código</th>
+                            <th class="pb-2">Acción / Movimiento</th>
+                            <th class="pb-2 text-right w-24">TMUs</th>
+                            <th class="pb-2 text-right w-24">Equiv. Segundos</th>
+                            <th class="pb-2 text-center w-20">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mtmTablaCuerpo" class="divide-y divide-slate-800/40">
+                        <!-- Cargados dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pie del Modal -->
+            <div class="p-4 border-t border-slate-800 bg-slate-900/40 flex justify-between items-center text-xs text-slate-500">
+                <span>* 1 TMU (Time Measurement Unit) equivale exactamente a 0.036 segundos.</span>
+                <span class="text-blue-400 font-semibold">MTM-UAS Estándar Simplificado</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-emerald-500 text-slate-950 px-4 py-3 rounded-xl text-xs font-extrabold shadow-2xl transition-all duration-300 opacity-0 pointer-events-none transform translate-y-2 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-base"></i> <span id="toastText">Estudio actualizado correctamente</span>
+    </div>
+
+    <!-- SCRIPT DE CÓDIGO Y LÓGICA -->
+    <script>
+        // Definición de las plantillas con etapas de proceso predefinidas fijas
+        const plantillasEtapas = {
+            metalm: [
+                { nombre: "Carga de barra y ajuste mandril", desc: "Montaje físico de la materia prima en torno", tiempoObs: 12.5, valoracion: 100, codigoMtm: "AB2", tipo: "operario", numOperarios: 1 },
+                { nombre: "Ciclo automático de Torneado CNC", desc: "Tiempo neto máquina de cilindrado", tiempoObs: 45.0, valoracion: 100, codigoMtm: "", tipo: "maquina", numOperarios: 1 },
+                { nombre: "Desbarbado de hilos de rosca", desc: "Remoción de exceso con cepillo manual", tiempoObs: 8.5, valoracion: 95, codigoMtm: "", tipo: "operario", numOperarios: 1 },
+                { nombre: "Medición dimensional con Vernier", desc: "Validación de cotas de control crítico", tiempoObs: 15.0, valoracion: 100, codigoMtm: "IC2", tipo: "operario", numOperarios: 1 }
+            ],
+            plastico: [
+                { nombre: "Limpieza e inspección de cavidades", desc: "Aseguramiento libre de residuos en molde", tiempoObs: 10.0, valoracion: 95, codigoMtm: "TH4", tipo: "operario", numOperarios: 1 },
+                { nombre: "Inyección automática y enfriado", desc: "Sostenimiento de ciclo de máquina de inyección", tiempoObs: 35.0, valoracion: 100, codigoMtm: "", tipo: "maquina", numOperarios: 1 },
+                { nombre: "Extracción y corte de colada", desc: "Separación física de canales de alimentación", tiempoObs: 6.0, valoracion: 100, codigoMtm: "AA2", tipo: "operario", numOperarios: 2 }
+            ],
+            ensamble: [
+                { nombre: "Posicionar chasis principal", desc: "Acomodo en soporte fijador de ensamble", tiempoObs: 4.5, valoracion: 100, codigoMtm: "AA1", tipo: "operario", numOperarios: 1 },
+                { nombre: "Fijación de tornillería interna", desc: "Uso de atornillador automático con control torque", tiempoObs: 14.0, valoracion: 100, codigoMtm: "TH2", tipo: "operario", numOperarios: 1 },
+                { nombre: "Inspección funcional visual", desc: "Revisión de luces, juegos y holguras", tiempoObs: 8.0, valoracion: 100, codigoMtm: "IC1", tipo: "operario", numOperarios: 2 }
+            ]
+        };
+
+        // REPOSITORIO DE DATOS MTM-UAS
+        const mtmDatabase = [
+            // Manipulación
+            { codigo: "AA1", cat: "manip", tmu: 35, desc: "Tomar y colocar pieza liviana (hasta 1kg) sin precisión de ajuste" },
+            { codigo: "AA2", cat: "manip", tmu: 75, desc: "Tomar y colocar pieza liviana con precisión / ajuste fino" },
+            { codigo: "AB1", cat: "manip", tmu: 60, desc: "Tomar y colocar pieza mediana/pesada (1-8kg) sin precisión" },
+            { codigo: "AB2", cat: "manip", tmu: 110, desc: "Tomar y colocar pieza mediana/pesada con precisión de ajuste" },
+            { codigo: "AC1", cat: "manip", tmu: 140, desc: "Tomar y colocar pieza con asistencia de grúa / polipasto" },
+            
+            // Herramientas
+            { codigo: "TH1", cat: "tool", tmu: 25, desc: "Atornillar manualmente (por cada vuelta de rosca)" },
+            { codigo: "TH2", cat: "tool", tmu: 120, desc: "Uso de atornillador neumático o eléctrico automático" },
+            { codigo: "TH3", cat: "tool", tmu: 160, desc: "Ajuste controlado de torque con llave dinamométrica manual" },
+            { codigo: "TH4", cat: "tool", tmu: 80, desc: "Soplado de pieza o molde con pistola de aire comprimido (limpieza)" },
+            
+            // Máquinas
+            { codigo: "MP1", cat: "machine", tmu: 20, desc: "Presionar botón de mando bimanual para inicio de ciclo de máquina" },
+            { codigo: "MP2", cat: "machine", tmu: 65, desc: "Abrir o cerrar puerta protectora deslizante de torno CNC / inyectora" },
+            { codigo: "MP3", cat: "machine", tmu: 45, desc: "Activar / desactivar interruptor de pedal neumático de fijación" },
+            { codigo: "MP4", cat: "machine", tmu: 95, desc: "Limpiar virutas o residuos del área del mandril con cepillo" },
+
+            // Inspección/Calidad
+            { codigo: "IC1", cat: "quality", tmu: 40, desc: "Inspección visual simple para verificar fallas o rebabas obvias" },
+            { codigo: "IC2", cat: "quality", tmu: 240, desc: "Medir diámetro o longitud crítica utilizando un calibrador Vernier" },
+            { codigo: "IC3", cat: "quality", tmu: 115, desc: "Control con calibre de tapón pasa/no pasa (comprobación de rosca)" },
+            { codigo: "IC4", cat: "quality", tmu: 70, desc: "Marcar pieza aprobada con plumón / estampar identificador" }
+        ];
+
+        // Secuencia dinámica de actividades cargadas por el analista
+        let etapasActivas = [];
+        let indexSustitucionMtm = null; // Si no es null, indica que estamos reemplazando una fila existente con MTM en lugar de añadir una nueva
+
+        // Colores consistentes para la barra de distribución
+        const paletaColores = [
+            { bg: "bg-blue-500", text: "text-blue-400" },
+            { bg: "bg-violet-500", text: "text-violet-400" },
+            { bg: "bg-pink-500", text: "text-pink-400" },
+            { bg: "bg-amber-500", text: "text-amber-400" },
+            { bg: "bg-cyan-500", text: "text-cyan-400" }
+        ];
+
+        // Cargar los valores iniciales al arrancar la ventana (Se inicia vacío para dar protagonismo al cargador)
+        window.onload = function() {
+            actualizarInterfazRuta();
+        }
+
+        // Carga una secuencia predefinida completa si el usuario lo desea
+        function cargarPlantillaPredefinida() {
+            const plantillaKey = document.getElementById("plantillaSelector").value;
+            if (!plantillaKey) return;
+            
+            const plantillaBase = plantillasEtapas[plantillaKey];
+
+            etapasActivas = plantillaBase.map((etapa, idx) => ({
+                id: Date.now() + idx,
+                nombre: etapa.nombre,
+                descripcion: etapa.desc,
+                tiempoObs: etapa.tiempoObs, 
+                valoracion: etapa.valoracion,
+                codigoMtm: etapa.codigoMtm,
+                tipo: etapa.tipo || "operario",
+                numOperarios: etapa.numOperarios || 1
+            }));
+
+            actualizarInterfazRuta();
+            mostrarToast(`Cargada plantilla predefinida: ${plantillaKey.toUpperCase()}`);
+        }
+
+        // Abre el panel para crear una actividad manual personalizada
+        function abrirCreadorManual() {
+            document.getElementById("cargadorManualPanel").classList.remove("hidden");
+            document.getElementById("manNombre").focus();
+        }
+
+        function cerrarCreadorManual() {
+            document.getElementById("cargadorManualPanel").classList.add("hidden");
+            // Limpiar inputs
+            document.getElementById("manNombre").value = "";
+            document.getElementById("manTiempo").value = "10";
+            document.getElementById("manRitmo").value = "100";
+            document.getElementById("manTipo").value = "operario";
+            document.getElementById("manOperarios").value = "1";
+        }
+
+        // Añade una actividad manual escrita por el usuario al proceso
+        function inyectarActividadManual() {
+            const nombre = document.getElementById("manNombre").value.trim();
+            const tiempo = parseFloat(document.getElementById("manTiempo").value);
+            const ritmo = parseInt(document.getElementById("manRitmo").value);
+            const tipo = document.getElementById("manTipo").value;
+            const operarios = parseInt(document.getElementById("manOperarios").value);
+
+            if (!nombre) {
+                mostrarToast("Por favor, ingresa el nombre de la actividad");
+                return;
+            }
+
+            etapasActivas.push({
+                id: Date.now(),
+                nombre: nombre,
+                descripcion: "Operación de carga manual de planta",
+                tiempoObs: isNaN(tiempo) ? 1.0 : tiempo,
+                valoracion: isNaN(ritmo) ? 100 : ritmo,
+                codigoMtm: "",
+                tipo: tipo,
+                numOperarios: isNaN(operarios) || operarios < 1 ? 1 : operarios
+            });
+
+            actualizarInterfazRuta();
+            cerrarCreadorManual();
+            mostrarToast("Actividad cargada con éxito");
+        }
+
+        // Vacía toda la ruta de estudio para iniciar desde cero
+        function vaciarRuta() {
+            etapasActivas = [];
+            actualizarInterfazRuta();
+            mostrarToast("Se vació la secuencia del proceso");
+        }
+
+        // Eliminar una etapa específica del estudio
+        function eliminarEtapa(id) {
+            etapasActivas = etapasActivas.filter(e => e.id !== id);
+            actualizarInterfazRuta();
+            mostrarToast("Actividad eliminada");
+        }
+
+        // Actualiza el listado visual, cálculos y estado vacío
+        function actualizarInterfazRuta() {
+            const tbody = document.getElementById("tablaCuerpo");
+            const estadoVacio = document.getElementById("estadoVacio");
+            
+            tbody.innerHTML = "";
+
+            if (etapasActivas.length === 0) {
+                estadoVacio.classList.remove("hidden");
+            } else {
+                estadoVacio.classList.add("hidden");
+
+                etapasActivas.forEach((etapa, idx) => {
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-slate-900/30 transition-all duration-150";
+                    
+                    tr.innerHTML = `
+                        <td class="py-3 pl-2 text-center text-slate-500 font-bold text-xs">${idx + 1}</td>
+                        <td class="py-3 px-4">
+                            <div class="font-semibold text-slate-200 text-xs flex items-center gap-2">
+                                ${etapa.nombre}
+                                ${etapa.codigoMtm ? `<span class="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded text-[9px] font-bold">MTM: ${etapa.codigoMtm}</span>` : ""}
+                            </div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${etapa.descripcion}</div>
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <select onchange="actualizarDato(${etapa.id}, 'tipo', this.value)" class="bg-slate-950 text-slate-200 text-[11px] font-bold rounded border border-slate-800 py-1 px-1.5 focus:outline-none focus:border-blue-500 cursor-pointer">
+                                    <option value="operario" ${etapa.tipo === 'operario' ? 'selected' : ''}>👤 Operario</option>
+                                    <option value="maquina" ${etapa.tipo === 'maquina' ? 'selected' : ''}>⚙️ Máquina</option>
+                                </select>
+                                <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded px-1" title="Número de operarios">
+                                    <span class="text-[10px] text-slate-500 font-bold">N:</span>
+                                    <input type="number" value="${etapa.numOperarios}" min="1" max="10" 
+                                        onchange="actualizarDato(${etapa.id}, 'numOperarios', parseInt(this.value))" 
+                                        class="bg-transparent text-center text-[11px] font-black w-6 text-white focus:outline-none py-0.5">
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-right">
+                            <div class="inline-flex items-center gap-1 bg-slate-950 px-2 py-1 rounded border border-slate-800 focus-within:border-blue-500">
+                                <input type="number" id="inputTime_${etapa.id}" value="${etapa.tiempoObs}" min="0.1" step="0.1" 
+                                    onchange="actualizarDato(${etapa.id}, 'tiempoObs', parseFloat(this.value))" 
+                                    class="bg-transparent text-right text-xs font-bold w-16 text-white focus:outline-none">
+                                <span class="text-[9px] text-slate-500 font-semibold">seg</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-right">
+                            <div class="inline-flex items-center gap-1 bg-slate-950 px-2 py-1 rounded border border-slate-800 focus-within:border-blue-500">
+                                <input type="number" id="inputVal_${etapa.id}" value="${etapa.valoracion}" min="50" max="150" step="5" 
+                                    ${etapa.codigoMtm ? 'disabled class="bg-transparent text-right text-xs font-bold w-12 text-slate-500 focus:outline-none cursor-not-allowed"' : 'class="bg-transparent text-right text-xs font-bold w-12 text-white focus:outline-none"'}
+                                    onchange="actualizarDato(${etapa.id}, 'valoracion', parseInt(this.value))">
+                                <span class="text-[9px] text-slate-500 font-semibold">%</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-2 text-right font-bold text-slate-300 text-xs">
+                            <span id="lblNormal_${etapa.id}">0.00</span> seg
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="abrirMtmModal(${idx})" class="text-slate-400 hover:text-blue-400 text-xs" title="Sustituir por MTM">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                </button>
+                                <button onclick="eliminarEtapa(${etapa.id})" class="text-slate-500 hover:text-rose-400 text-xs" title="Eliminar actividad">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            calcularTodo();
+        }
+
+        // Modifica directamente una celda de la secuencia
+        function actualizarDato(id, campo, valor) {
+            const index = etapasActivas.findIndex(e => e.id === id);
+            if (index !== -1) {
+                if (campo === 'numOperarios' && (isNaN(valor) || valor < 1)) {
+                    valor = 1;
+                }
+                if (campo === 'tiempoObs' && (isNaN(valor) || valor <= 0)) {
+                    valor = 1.0;
+                }
+                if (campo === 'valoracion' && (isNaN(valor) || valor <= 0)) {
+                    valor = 100;
+                }
+                
+                etapasActivas[index][campo] = valor;
+                if (campo === 'tiempoObs') {
+                    etapasActivas[index].codigoMtm = ""; // Si se cambia el tiempo manual, borra la asignación MTM
+                }
+                actualizarInterfazRuta();
+            }
+        }
+
+        // Motor de cálculos matemáticos de tiempos
+        function calcularTodo() {
+            const supPersonal = parseFloat(document.getElementById("supPersonal").value);
+            const supFatigue = parseFloat(document.getElementById("supFatigue").value);
+            const supDelays = parseFloat(document.getElementById("supDelays").value);
+
+            document.getElementById("valPers").innerText = supPersonal + "%";
+            document.getElementById("valFatiga").innerText = supFatigue + "%";
+            document.getElementById("valDemoras").innerText = supDelays + "%";
+
+            const sumaSuplementos = supPersonal + supFatigue + supDelays;
+            const factorSuplemento = 1 + (sumaSuplementos / 100);
+
+            document.getElementById("totalSuplementoBadge").innerText = sumaSuplementos + "% Total";
+            document.getElementById("lblFactorText").innerText = factorSuplemento.toFixed(2);
+
+            let tiempoNormalAcumulado = 0;
+            let tiempoNormalOperario = 0;
+            let tiempoNormalMaquina = 0;
+
+            etapasActivas.forEach(etapa => {
+                const tiempoNormal = etapa.tiempoObs * (etapa.valoracion / 100);
+                const elNormal = document.getElementById(`lblNormal_${etapa.id}`);
+                if (elNormal) elNormal.innerText = tiempoNormal.toFixed(2);
+                
+                tiempoNormalAcumulado += tiempoNormal;
+
+                // Distribución Hombre - Máquina
+                if (etapa.tipo === "maquina") {
+                    tiempoNormalMaquina += tiempoNormal;
+                } else {
+                    // El tiempo del operario se pondera por su cantidad de operarios asignados para el cálculo de Horas-Hombre
+                    tiempoNormalOperario += (tiempoNormal * etapa.numOperarios);
+                }
+            });
+
+            // Al tiempo normal del operario se le aplican suplementos, a la máquina NO (la máquina no sufre fatiga por ley)
+            const tiempoEstOperario = tiempoNormalOperario * factorSuplemento;
+            const tiempoEstMaquina = tiempoNormalMaquina; // Sin suplementos
+
+            // El tiempo estándar total del ciclo (el cuello de botella o suma de pasos en serie)
+            // Se calcula sumando los tiempos netos del ciclo para el cálculo de rendimiento
+            const tiempoEstandarTotalPieza = (etapasActivas.reduce((acc, curr) => {
+                const net = curr.tiempoObs * (curr.valoracion / 100);
+                return acc + (curr.tipo === "maquina" ? net : net * factorSuplemento);
+            }, 0));
+
+            const tiempoEstandarMinutos = tiempoEstandarTotalPieza / 60;
+
+            document.getElementById("lblNormalTotal").innerText = tiempoNormalAcumulado.toFixed(2);
+            document.getElementById("lblEstandarTotal").innerText = tiempoEstandarTotalPieza.toFixed(2);
+            document.getElementById("lblEstandarMinutos").innerText = `Equivalente a: ${tiempoEstandarMinutos.toFixed(2)} minutos`;
+
+            // Actualizar etiquetas Hombre-Máquina dedicadas
+            document.getElementById("lblTotalOperario").innerText = `${tiempoEstOperario.toFixed(2)} seg-H`;
+            document.getElementById("lblTotalMaquina").innerText = `${tiempoEstMaquina.toFixed(2)} seg-M`;
+
+            let piezasPorHora = 0;
+            if (tiempoEstandarTotalPieza > 0) {
+                piezasPorHora = 3600 / tiempoEstandarTotalPieza;
+            }
+            document.getElementById("lblUnidadesHora").innerHTML = `La línea de producción debería rendir un promedio de: <strong>${piezasPorHora.toFixed(1)} piezas/hora</strong>.`;
+
+            construirBarraProporcion(tiempoEstandarTotalPieza, factorSuplemento);
+        }
+
+        // Barra de reparto porcentual de tiempos
+        function construirBarraProporcion(tiempoEstandarTotal, factorSuplemento) {
+            const contenedorBarra = document.getElementById("barraDistribucion");
+            const contenedorLeyenda = document.getElementById("leyendaDistribucion");
+            
+            contenedorBarra.innerHTML = "";
+            contenedorLeyenda.innerHTML = "";
+
+            if (tiempoEstandarTotal <= 0) return;
+
+            etapasActivas.forEach((etapa, idx) => {
+                const tiempoEstandarEtapa = (etapa.tiempoObs * (etapa.valoracion / 100)) * (etapa.tipo === 'maquina' ? 1 : factorSuplemento);
+                const porcentaje = (tiempoEstandarEtapa / tiempoEstandarTotal) * 100;
+                const colorObj = paletaColores[idx % paletaColores.length];
+
+                if (porcentaje > 0) {
+                    const divBloque = document.createElement("div");
+                    divBloque.className = `${colorObj.bg} h-full transition-all duration-300`;
+                    divBloque.style.width = `${porcentaje}%`;
+                    divBloque.title = `${etapa.nombre} (${etapa.tipo === 'maquina' ? 'Máq' : 'Operario'}): ${tiempoEstandarEtapa.toFixed(1)}s (${porcentaje.toFixed(1)}%)`;
+                    contenedorBarra.appendChild(divBloque);
+
+                    const spanLeyenda = document.createElement("span");
+                    spanLeyenda.className = "flex items-center gap-1.5";
+                    spanLeyenda.innerHTML = `
+                        <span class="w-2.5 h-2.5 rounded-sm ${colorObj.bg}"></span>
+                        <span class="font-semibold text-slate-300">${idx + 1}. ${etapa.nombre}</span>
+                        <span class="text-slate-500">(${porcentaje.toFixed(0)}% - ${etapa.tipo === 'maquina' ? '⚙️' : `👤 x${etapa.numOperarios}`})</span>
+                    `;
+                    contenedorLeyenda.appendChild(spanLeyenda);
+                }
+            });
+        }
+
+        // --- SISTEMA DEL MODAL MTM ---
+        function abrirMtmModal(indexSustitucion) {
+            indexSustitucionMtm = indexSustitucion;
+            
+            if (indexSustitucion !== null) {
+                const etapa = etapasActivas[indexSustitucion];
+                document.getElementById("mtmModalSub").innerHTML = `Sustituyendo actividad por MTM: <strong class="text-blue-400">${etapa.nombre}</strong>`;
+            } else {
+                document.getElementById("mtmModalSub").innerHTML = `Cargando nuevo movimiento MTM al final de la secuencia de tu pieza`;
+            }
+
+            const modal = document.getElementById("mtmModal");
+            modal.classList.remove("opacity-0", "pointer-events-none");
+            modal.querySelector(".transform").classList.remove("scale-95");
+            modal.querySelector(".transform").classList.add("scale-100");
+
+            filtrarMtm('todos');
+        }
+
+        function cerrarMtmModal() {
+            const modal = document.getElementById("mtmModal");
+            modal.classList.add("opacity-0", "pointer-events-none");
+            modal.querySelector(".transform").classList.remove("scale-100");
+            modal.querySelector(".transform").classList.add("scale-95");
+            indexSustitucionMtm = null;
+        }
+
+        function filtrarMtm(categoria) {
+            const botones = document.querySelectorAll(".mtm-filter-btn");
+            botones.forEach(btn => {
+                btn.className = "mtm-filter-btn bg-slate-900 text-slate-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all border border-slate-800";
+            });
+
+            const activeBtn = document.getElementById(`btnMtm_${categoria}`);
+            if (activeBtn) {
+                activeBtn.className = "mtm-filter-btn bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all";
+            }
+
+            const tbody = document.getElementById("mtmTablaCuerpo");
+            tbody.innerHTML = "";
+
+            const datosFiltrados = categoria === 'todos' 
+                ? mtmDatabase 
+                : mtmDatabase.filter(item => item.cat === categoria);
+
+            datosFiltrados.forEach(item => {
+                const segundosVal = (item.tmu * 0.036).toFixed(2);
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-slate-900/40 transition-all duration-150";
+                
+                tr.innerHTML = `
+                    <td class="py-3 px-2 font-bold text-blue-400">${item.codigo}</td>
+                    <td class="py-3 px-2 text-slate-200">
+                        <div class="font-medium text-xs">${item.desc}</div>
+                    </td>
+                    <td class="py-3 px-2 text-right font-semibold text-slate-400 text-xs">${item.tmu} TMU</td>
+                    <td class="py-3 px-2 text-right font-bold text-emerald-400 text-xs">${segundosVal} s</td>
+                    <td class="py-3 px-2 text-center">
+                        <button onclick="inyectarMtmElement('${item.codigo}', ${item.tmu}, '${item.desc}')" class="bg-blue-600/20 hover:bg-blue-600 border border-blue-500/30 text-blue-300 hover:text-white font-semibold py-1 px-2.5 rounded text-[10px] transition-all">
+                            Seleccionar
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Inyecta el tiempo de la actividad MTM (Sustituyendo o Cargando una nueva)
+        function inyectarMtmElement(codigo, tmu, descripcion) {
+            const segs = parseFloat((tmu * 0.036).toFixed(2));
+
+            if (indexSustitucionMtm !== null) {
+                // Modo Sustitución de etapa existente
+                const etapa = etapasActivas[indexSustitucionMtm];
+                etapa.tiempoObs = segs;
+                etapa.valoracion = 100;
+                etapa.codigoMtm = codigo;
+                etapa.tipo = "operario"; // MTM es siempre operario
+                etapa.descripcion = `Fórmula MTM [${codigo}]: ${descripcion}`;
+                mostrarToast(`Etapa reemplazada por código MTM: ${codigo}`);
+            } else {
+                // Modo Carga de nueva actividad al final
+                etapasActivas.push({
+                    id: Date.now(),
+                    nombre: descripcion,
+                    descripcion: `Movimiento MTM asignado de forma directa`,
+                    tiempoObs: segs,
+                    valoracion: 100,
+                    codigoMtm: codigo,
+                    tipo: "operario",
+                    numOperarios: 1
+                });
+                mostrarToast(`Nueva actividad MTM cargada: ${codigo}`);
+            }
+
+            actualizarInterfazRuta();
+            cerrarMtmModal();
+        }
+
+        // Muestra notificaciones rápidas al usuario
+        function mostrarToast(texto) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastText").innerText = texto;
+            toast.classList.remove("opacity-0", "translate-y-2", "pointer-events-none");
+            toast.classList.add("opacity-100", "translate-y-0");
+
+            setTimeout(() => {
+                toast.classList.remove("opacity-100", "translate-y-0");
+                toast.classList.add("opacity-0", "translate-y-2", "pointer-events-none");
+            }, 2500);
+        }
+
+        // Copiar los resultados al portapapeles
+        function copiarResultados() {
+            const ref = document.getElementById("refId").value || "S/R";
+            const desc = document.getElementById("refDesc").value || "S/D";
+            const tiempoEst = document.getElementById("lblEstandarTotal").innerText;
+            const tasaHr = document.getElementById("lblUnidadesHora").innerText;
+
+            let desgloseText = "Etapas de la Secuencia:\n";
+            etapasActivas.forEach((e, idx) => {
+                desgloseText += `- ${idx + 1}. ${e.nombre} [T.Obs: ${e.tiempoObs}s, Valoración: ${e.valoracion}%, Tipo: ${e.tipo.toUpperCase()}, Operarios: ${e.numOperarios}] ${e.codigoMtm ? `(MTM: ${e.codigoMtm})` : ""}\n`;
+            });
+
+            const textoCopiar = `ESTUDIO DE TIEMPOS POR CARGA DE ACTIVIDAD MTM HOMBRE-MÁQUINA\n` +
+                                `==========================================================\n` +
+                                `Pieza: ${ref} - ${desc}\n` +
+                                `Tiempo Estándar Unitario: ${tiempoEst} segundos\n` +
+                                `${tasaHr}\n\n` +
+                                `${desgloseText}\n` +
+                                `Generado con CronosRef MTM Engine`;
+
+            const el = document.createElement('textarea');
+            el.value = textoCopiar;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            mostrarToast("¡Reporte completo copiado!");
+        }
+
+        // Registra los datos del estudio
+        function guardarFichaEstudio() {
+            const ref = document.getElementById("refId").value || "S/R";
+            mostrarToast(`Ficha MTM Hombre-Máquina para ${ref} registrada`);
+        }
+    </script>
+</body>
+</html>
