@@ -1,0 +1,16 @@
+# src/exportar_json.py
+
+import pandas as pd
+
+df = pd.read_excel(
+    "data/Tablas Generales MTM-STD.xlsx"
+)
+
+df.to_json(
+    "data/operaciones.json",
+    orient="records",
+    force_ascii=False,
+    indent=4
+)
+
+print("JSON generado correctamente")
